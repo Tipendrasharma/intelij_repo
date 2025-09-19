@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Litter Spotter - Detect, Clean, Inspire</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.3.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.3.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.3.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-leaf"></i>
+                <h1>Smart Litter Spotter</h1>
+            </div>
+            <nav class="nav">
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#detect">Detect</a></li>
+                    <li><a href="#cleanup">Cleanup</a></li>
+                    <li><a href="#leaderboard">Leaderboard</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2>Detect, Clean, Inspire</h2>
+                <p>AI-powered community cleanup tracker that identifies litter and coordinates cleanup efforts</p>
+                <button class="cta-btn" onclick="startDetection()">
+                    <i class="fas fa-camera"></i> Start Litter Detection
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Litter Detection Section -->
+    <section id="detect" class="detection-section">
+        <div class="container">
+            <h2>AI Litter Detection</h2>
+            <div class="detection-container">
+                <div class="camera-section">
+                    <video id="video" autoplay muted></video>
+                    <canvas id="canvas" style="display: none;"></canvas>
+                    <div class="camera-controls">
+                        <button id="captureBtn" class="btn-primary">
+                            <i class="fas fa-camera"></i> Capture Image
+                        </button>
+                        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                        <button onclick="document.getElementById('fileInput').click()" class="btn-secondary">
+                            <i class="fas fa-upload"></i> Upload Image
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="results-section">
+                    <h3>Detection Results</h3>
+                    <div id="detectionResults" class="results-container">
+                        <p>No litter detected yet. Capture or upload an image to start.</p>
+                    </div>
+                    <div id="locationInfo" class="location-container">
+                        <h4><i class="fas fa-map-marker-alt"></i> Location</h4>
+                        <p id="locationText">Getting location...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cleanup Tracker Section -->
+    <section id="cleanup" class="cleanup-section">
+        <div class="container">
+            <h2>Community Cleanup Tracker</h2>
+            <div class="cleanup-grid">
+                <div class="cleanup-form">
+                    <h3>Report Cleanup Activity</h3>
+                    <form id="cleanupForm">
+                        <div class="form-group">
+                            <label for="cleanupType">Cleanup Type:</label>
+                            <select id="cleanupType" required>
+                                <option value="">Select type</option>
+                                <option value="plastic">Plastic Waste</option>
+                                <option value="paper">Paper Waste</option>
+                                <option value="glass">Glass Waste</option>
+                                <option value="metal">Metal Waste</option>
+                                <option value="organic">Organic Waste</option>
+                                <option value="mixed">Mixed Waste</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="quantity">Estimated Quantity (kg):</label>
+                            <input type="number" id="quantity" min="0.1" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="volunteers">Number of Volunteers:</label>
+                            <input type="number" id="volunteers" min="1" value="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="description">Description:</label>
+                            <textarea id="description" rows="3" placeholder="Describe the cleanup activity..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-success">
+                            <i class="fas fa-plus"></i> Add Cleanup Record
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="recent-cleanups">
+                    <h3>Recent Cleanup Activities</h3>
+                    <div id="cleanupList" class="cleanup-list">
+                        <!-- Dynamic cleanup records will be added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Leaderboard Section -->
+    <section id="leaderboard" class="leaderboard-section">
+        <div class="container">
+            <h2>Community Leaderboard</h2>
+            <div class="leaderboard-container">
+                <div class="stats-overview">
+                    <div class="stat-card">
+                        <i class="fas fa-trash"></i>
+                        <h3 id="totalWaste">0 kg</h3>
+                        <p>Total Waste Collected</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <h3 id="totalVolunteers">0</h3>
+                        <p>Active Volunteers</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h3 id="totalLocations">0</h3>
+                        <p>Cleanup Locations</p>
+                    </div>
+                </div>
+                
+                <div class="top-contributors">
+                    <h3>Top Contributors</h3>
+                    <div id="leaderboardList" class="contributors-list">
+                        <!-- Dynamic leaderboard will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Smart Litter Spotter</h3>
+                    <p>Making communities cleaner through AI and collective action.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Team</h4>
+                    <p>Saurabh Naulakha, Tipendra Sharma, Prashant Senger, Sumiran Chauhan, Vandhana, shagun</p>
+                </div>
+                <div class="footer-section">
+                    <h4>QubitX 2025</h4>
+                    <p>Hackathon Project - May 9-10, 2025</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Processing with AI...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="firebase-config.js"></script>
+    <script src="models/yolo-detection.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
